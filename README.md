@@ -6,7 +6,7 @@ Thesis work: a reproduction and comparison with
 
 built on [`yang-song/score_sde_pytorch`](https://github.com/yang-song/score_sde_pytorch) (VE-SDE, NCSN++, predictor-corrector sampler), plus an extension: a **Rician-aware data-consistency target** for magnitude MRI, compared against the paper's Gaussian target on the same Rician noise.
 
-Everything lives in one Colab notebook: [`Diffusion_Repro_Colab_Setup_v4_rician.ipynb`](Diffusion_Repro_Colab_Setup_v4_rician.ipynb). The notebook clones the base repo, then writes all patched/new source files into it with `%%writefile`, so this repository holds no separate `.py` files.
+Colab notebook: [`Diffusion_Repro_Colab_Setup_v4_rician.ipynb`](Diffusion_Repro_Colab_Setup_v4_rician.ipynb).all contents here.
 
 ---
 
@@ -34,7 +34,7 @@ Everything lives in one Colab notebook: [`Diffusion_Repro_Colab_Setup_v4_rician.
 | 2b–2c. Data | Downloads fastMRI knee single-coil val (~14.9 GB `.tar.xz`) to local disk from a signed URL entered at a hidden prompt, extracts it and checks the `.h5` schema (`reconstruction_esc`). |
 | 3. Patched files | Writes `requirements_mri.txt`, `mri_datasets.py`, `run_lib_mri.py`, `train_mri.py`, `configs/ve/mri_ncsnpp_continuous.py`, `test_cuda_kernels.py`, `noise_level_estimation.py`, `lora_adapt.py`, `hijacked_sampling.py`, `comparison_table.py`. |
 | 3b. Slices | Extracts 40 volumes into 128×128 `.npy` slices named `v###_s###.npy`, split **by volume** 32 / 2 / 6 (train / val / test). |
-| 4–6. Setup checks | Installs deps, compiles and tests the FIR `upfirdn2d` CUDA kernel, prints the MRI config. |
+| 4–6. Setup checks | Installs deps, compiles and tests the FIR `upfirdn2d` , prints the MRI config. |
 | 7. Training | Trains NCSN++ (VE-SDE, continuous) for 30k iterations, resumable after a Colab disconnect. |
 | 8. Sampling | Hijacked reverse diffusion from the noisy input: demo slice, poster figures and galleries. |
 | 7.4b / 7.4c | Sampler ablation and per-noise-level sampler choice on **validation** slices. |
@@ -65,7 +65,7 @@ fastMRI knee single-coil data must be requested from NYU (<https://fastmri.med.n
 
 | File | Change |
 |---|---|
-| `requirements_mri.txt` (new) | Replaces `requirements.txt`: `ml-collections`, `torch`, `torchvision`, `ninja`, `numpy`, `scipy`, `scikit-image`, `h5py`, `pandas`, `bm3d`, `lpips`. No TF stack. |
+| `requirements_mri.txt` (new) | Replaces `requirements.txt`: `ml-collections`, `torch`, `torchvision`, `ninja`, `numpy`, `scipy`, `scikit-image`, `h5py`, `pandas`, `bm3d`, `lpips`.|
 | `mri_datasets.py` (new, replaces `datasets.py`) | Same `get_dataset()` / `get_data_scaler()` / `get_data_inverse_scaler()` interface on plain PyTorch `DataLoader`s. Extracts `reconstruction_esc` slices from fastMRI `.h5`, resizes 320 → 128 with anti-aliasing, scales to [0,1]. Names slices `v###_s###.npy` and splits by volume (`split_files`). Grayscale only. |
 | `run_lib_mri.py` (adapted from `run_lib.py`) | Drops `tensorflow`, `tensorflow_gan`, `datasets`, `evaluation`, `likelihood` imports. `tf.io.gfile.makedirs` → `os.makedirs`, `tf.io.gfile.GFile` → `open`, `batch['image']._numpy()` → `batch['image']`. Adds val-volume `eval_loss`. |
 | `train_mri.py` (adapted from `main.py`) | Drops `absl.flags` and `ml_collections.config_flags`, which import `imp` (removed in Python 3.12, Colab's runtime). Uses `argparse` with `--workdir`, `--slice_dir`, `--fastmri_dir`. |
@@ -132,7 +132,7 @@ Rician noise is simulated as `|(x + n₁) + i·n₂|` with n₁, n₂ ~ N(0, σ�
 - Measured on val (Gaussian arm): at SNR 5 the square mask beats the disc by ~1.2 dB (31.84 vs 30.6 dB); at SNR 10 the disc wins (36.44 vs 35.68 dB).
 - Poster figures and multi-slice galleries with automatic ROI boxes.
 
-### v3.1 — corrections after review (item 13)
+### v3.1 — corrections
 - **(a)** `schedule="t_prime"` removed. The `reverse_diffusion` predictor ignores the time-grid spacing, so N′ coarse steps from t′ removed only ~α of the noise variance (α = 0.1 left ~0.94 of the starting σ). It was an under-denoising bug, not an ambiguity in the paper.
 - **(b)** Demo cell and 7.5b now use `paper_grid` and the per-level config of the main table (`SAMPLER_BY_LEVEL`).
 - **(c)** Noted that the item-12 α sweep must be re-run to confirm which schedule it used, and that the 7.4c candidates differ in both mask and α.
@@ -140,7 +140,7 @@ Rician noise is simulated as `|(x + n₁) + i·n₂|` with n₁, n₂ ~ N(0, σ�
 - **(e)** `hijacked_sampling.py` docstring states exactly what the Rician update is.
 - **(f)** Added volume-level statistics after the final table.
 
-### v3 — sampler checked against the paper (items 9–12)
+### v3 — sampler checked against the paper
 - **9(a) MCG:** the first version treated x′ as a constant, pushing it away from the denoised estimate (~10 dB vs ~30 dB). Now differentiates through x′ = predictor(xᵢ₊₁) per Eq. 14 (`mcg_mode="coupled"`; old behaviour kept as `"detached"` for ablation).
 - **9(b) Low-pass region:** the disc of radius 0.5 covered ~78% of the spectrum; added the paper's centred square (`lf_shape="square"`, `radius_frac=0.25`).
 - **9(c) Step schedule:** Algorithm 2 starts at αt′ on the N-grid; added `paper_grid`.
@@ -152,7 +152,7 @@ Rician noise is simulated as `|(x + n₁) + i·n₂|` with n₁, n₂ ~ N(0, σ�
 
 ### v2 — bugs fixed from v1 (items 1–8)
 1. **Sampler used `continuous=False`** while the model was trained with `continuous=True`, feeding it timestep labels it never saw (PSNR ~4 dB, SSIM ~0.002). Now `continuous=True`, asserted.
-2. **Training too short:** 2000 → 30000 iterations (resumable, fresh `workdir_v2`); LR warm-up 5000 → 1000.
+2.  LR warm-up 5000 → 1000.
 3. **Train/test leakage:** slices now carry the volume id and are split by volume.
 4. **Noisy input was clipped to [0,1]**, cutting the Rician upper tail. Removed.
 5. Table printed "σ = 13.0" but used 13/255, and ran one Gaussian sampler on two noise types. Now Gaussian vs Rician sampler arms on the same Rician noise.
@@ -165,12 +165,12 @@ Rician noise is simulated as `|(x + n₁) + i·n₂|` with n₁, n₂ ~ N(0, σ�
 
 ---
 
-## Interpreting the results
+## results
 
-- PSNR/SSIM are measured against `reconstruction_esc`, which is itself noisy, so they measure agreement with that reference, not with true ground truth.
+- PSNR/SSIM are measured against `reconstruction_esc`, which is itself noisy, so they measure agreement with that reference.
 - This is a controlled synthetic benchmark with known Rician σ, not validation on real clinical Rician data.
 - Report PSNR by region as well as overall: the Rician target should help mainly at low signal.
-- Slices of one volume are correlated and the test set has only 6 volumes, so use the volume-level statistics for any claim of a difference.
+- Slices of one volume are correlated and the test set has 6 volumes each time , so use the volume-level statistics for any claim of a difference.
 - λ was tuned on 8 slices from 2 validation volumes, which is a thin basis.
 
 ## Credits
