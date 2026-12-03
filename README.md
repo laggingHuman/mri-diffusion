@@ -1,6 +1,6 @@
 # MRI denoising with regularized reverse diffusion (Rician variant)
 
-Thesis work: a reproduction of
+Thesis work: a reproduction and comparison with
 
 > H. Chung, E. S. Lee, J. C. Ye, *MR Image Denoising and Super-Resolution Using Regularized Reverse Diffusion*, IEEE TMI 42(4), 2023.
 
