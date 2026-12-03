@@ -82,7 +82,7 @@ fastMRI knee single-coil data must be requested from NYU (<https://fastmri.med.n
 
 | Item | Paper | Here | Why |
 |---|---|---|---|
-| Resolution | 320×320 | 128×128 | Colab GPU budget |
+| Resolution | 320×320 | 128×128 | for samll use  |
 | Batch size | 2 | 8 | Smaller images |
 | Model width | NCSN++ (church-sized) | `nf=64`, `ch_mult=(1,2,2,2)` | Colab GPU budget |
 | Data | fastMRI knee + private liver set | fastMRI knee single-coil only, 40 volumes | Private set unavailable |
