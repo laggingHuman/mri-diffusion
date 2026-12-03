@@ -1,0 +1,17 @@
+# Data (fastMRI is license-restricted; download it yourself)
+data/
+fastmri_raw/
+*.h5
+*.npy
+*.tar.xz
+# Training outputs
+workdir*/
+checkpoints*/
+*.pth
+results/
+# Cloned upstream repo (the notebook clones it)
+score_sde_pytorch/
+# Never commit signed download links
+fastmri_download.sh
+.ipynb_checkpoints/
+__pycache__/
